@@ -101,6 +101,36 @@ def test_model_embedding_is_finite():
     assert tuple(embeddings.shape) == (3, 32)
 
 
+def test_extract_returns_l2_normalized_embeddings():
+    from train import extract
+
+    inputs = tf.keras.Input(shape=(4,))
+    outputs = tf.keras.layers.Dense(3, use_bias=False, kernel_initializer="ones")(inputs)
+    embedder = tf.keras.Model(inputs, outputs)
+    images = np.array([[1, 0, 0, 0], [0, 2, 0, 0]], dtype=np.float32)
+    embeddings = extract(embedder, images)
+    assert embeddings.shape == (2, 3)
+    np.testing.assert_allclose(np.linalg.norm(embeddings, axis=1), [1.0, 1.0])
+
+
+def test_extract_rejects_empty_input():
+    from train import extract
+
+    inputs = tf.keras.Input(shape=(4,))
+    embedder = tf.keras.Model(inputs, inputs)
+    with pytest.raises(ValueError):
+        extract(embedder, np.empty((0, 4), dtype=np.float32))
+
+
+def test_model_uses_expected_convolutional_blocks():
+    model = build_model()
+    filters = [
+        layer.filters for layer in model.layers
+        if isinstance(layer, tf.keras.layers.Conv2D)
+    ]
+    assert filters == [32, 32, 64, 64, 128, 128]
+
+
 def test_model_rejects_invalid_embedding_dimension():
     with pytest.raises(ValueError):
         build_model(embed_dim=0)
