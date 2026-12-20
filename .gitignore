@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CIFAR-10 retrieval outputs and local environments
+artifacts/
+*.keras
+*.npy
+.env
+.venv/
+venv/
