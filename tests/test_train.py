@@ -43,6 +43,32 @@ def test_split_rejects_mismatched_sample_counts():
         split_train_validation(np.zeros((4, 2)), np.zeros(3))
 
 
+def test_dataset_split_uses_training_samples_for_validation_and_preserves_shapes():
+    from train import make_datasets
+
+    x_train = np.zeros((20, 32, 32, 3), dtype=np.uint8)
+    x_train[:, :, :, 0] = np.arange(20, dtype=np.uint8)[:, None, None]
+    y_train = np.repeat(np.array([[0], [1]], dtype=np.int32), 10, axis=0)
+    x_test = np.full((4, 32, 32, 3), 255, dtype=np.uint8)
+    y_test = np.array([[0], [1], [0], [1]], dtype=np.int32)
+
+    train_ds, val_ds, normalized_train, normalized_test = make_datasets(
+        x_train, y_train, x_test, y_test
+    )
+    train_count = sum(int(batch_x.shape[0]) for batch_x, _ in train_ds)
+    validation_batches = list(val_ds)
+    validation_count = sum(int(batch_x.shape[0]) for batch_x, _ in validation_batches)
+
+    assert train_count == 18
+    assert validation_count == 2
+    assert normalized_train.shape == x_train.shape
+    assert normalized_test.shape == x_test.shape
+    for batch_x, targets in validation_batches:
+        assert batch_x.shape[1:] == (32, 32, 3)
+        assert targets["logits"].shape == (batch_x.shape[0],)
+        assert targets["embedding"].shape == (batch_x.shape[0],)
+
+
 def test_model_has_expected_input_outputs_and_embedding_dimension():
     model = build_model(embed_dim=64)
     assert model.input_shape == (None, 32, 32, 3)
