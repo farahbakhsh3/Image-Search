@@ -39,25 +39,28 @@ def search(query_idx: int | None = None, k: int = 10):
 
 
 def save_visualization(query_idx: int, top_k: np.ndarray, scores: np.ndarray) -> Path:
-    """Save a query-plus-results image grid."""
+    """Save the query and its nearest training images in a visual grid."""
     (x_train, _), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
     train_labels = np.load(ARTIFACTS / "train_labels.npy")
     y_test = y_test.reshape(-1)
-    fig, axes = plt.subplots(2, 5, figsize=(13, 5))
-    for ax, idx, score in zip(axes.flat, top_k, scores):
+    fig, axes = plt.subplots(3, 4, figsize=(12, 8))
+    flat_axes = list(axes.flat)
+    query_ax = flat_axes[0]
+    query_ax.imshow(x_test[query_idx])
+    query_ax.set_title(f"QUERY\\n{CLASS_NAMES[y_test[query_idx]]}", fontsize=9)
+    query_ax.axis("off")
+    for ax, idx, score in zip(flat_axes[1:], top_k, scores):
         ax.imshow(x_train[idx])
-        ax.set_title(f"{CLASS_NAMES[train_labels[idx]]}\ncos={score:.3f}", fontsize=9)
+        ax.set_title(f"{CLASS_NAMES[train_labels[idx]]}\\ncos={score:.3f}", fontsize=9)
         ax.axis("off")
-    fig.suptitle(
-        f"Query: {CLASS_NAMES[y_test[query_idx]]} (test index {query_idx})",
-        fontsize=12,
-    )
+    for ax in flat_axes[len(top_k) + 1:]:
+        ax.axis("off")
+    fig.suptitle(f"Top-{len(top_k)} cosine-similarity results", fontsize=12)
     fig.tight_layout()
     output = ARTIFACTS / f"search_query_{query_idx}.png"
     fig.savefig(output, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return output
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
