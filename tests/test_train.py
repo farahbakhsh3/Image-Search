@@ -53,7 +53,7 @@ def test_dataset_split_uses_training_samples_for_validation_and_preserves_shapes
     y_test = np.array([[0], [1], [0], [1]], dtype=np.int32)
 
     train_ds, val_ds, normalized_train, normalized_test = make_datasets(
-        x_train, y_train, x_test, y_test
+        x_train, y_train, x_test
     )
     train_count = sum(int(batch_x.shape[0]) for batch_x, _ in train_ds)
     validation_batches = list(val_ds)
