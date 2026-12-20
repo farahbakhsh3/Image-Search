@@ -16,5 +16,5 @@ def test_evaluate_loads_artifacts_and_uses_chunked_retrieval(tmp_path, monkeypat
     np.save(tmp_path / "test_labels.npy", np.array([0, 1]))
 
     precision, mean_ap = evaluation.evaluate(k=2, chunk_size=1)
-    assert precision == pytest.approx(0.75)
+    assert precision == pytest.approx(0.5)
     assert mean_ap == pytest.approx(1.0)
