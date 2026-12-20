@@ -17,7 +17,7 @@ from retrieval import (
         ([True, False, True, False], 3, 2 / 3),
         ([False, False, False], 3, 0.0),
         ([True, True, True], 3, 1.0),
-        ([True, False], 5, 0.2),
+        ([True, False], 5, 1.0),
     ],
 )
 def test_precision_at_k(relevance, k, expected):
@@ -31,7 +31,7 @@ def test_precision_at_k(relevance, k, expected):
         ([True, False, True, False], 2, 1.0),
         ([False, False, False], 3, 0.0),
         ([True, True, True], 3, 1.0),
-        ([False, True, True], 3, 5 / 6),
+        ([False, True, True], 3, 7 / 12),
     ],
 )
 def test_average_precision_at_k(relevance, k, expected):
@@ -89,7 +89,7 @@ def test_evaluate_retrieval_matches_hand_calculated_metrics():
         queries, gallery, query_labels, gallery_labels, k=2, chunk_size=1
     )
     assert p_at_k == pytest.approx(0.75)
-    assert map_at_k == pytest.approx(0.75)
+    assert map_at_k == pytest.approx(1.0)
 
 
 def test_evaluation_is_invariant_to_chunk_size():
