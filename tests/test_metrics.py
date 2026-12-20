@@ -17,7 +17,7 @@ from retrieval import (
         ([True, False, True, False], 3, 2 / 3),
         ([False, False, False], 3, 0.0),
         ([True, True, True], 3, 1.0),
-        ([True, False], 5, 1.0),
+        ([True, False], 5, 0.2),
     ],
 )
 def test_precision_at_k(relevance, k, expected):
@@ -80,7 +80,7 @@ def test_cosine_top_k_rejects_invalid_shapes_and_k(query, gallery, k):
 
 
 def test_evaluate_retrieval_matches_hand_calculated_metrics():
-    # Query class 0 retrieves gallery rows [0, 1, 2]: relevance [1, 0, 1].
+    # Both queries retrieve one relevant and one non-relevant image in their top-2.
     queries = np.array([[1, 0], [0, 1]], dtype=np.float32)
     gallery = np.array([[1, 0], [0.8, 0.2], [0.7, 0.3], [0, 1]], dtype=np.float32)
     query_labels = np.array([0, 1])
@@ -88,7 +88,7 @@ def test_evaluate_retrieval_matches_hand_calculated_metrics():
     p_at_k, map_at_k = evaluate_retrieval(
         queries, gallery, query_labels, gallery_labels, k=2, chunk_size=1
     )
-    assert p_at_k == pytest.approx(0.75)
+    assert p_at_k == pytest.approx(0.5)
     assert map_at_k == pytest.approx(1.0)
 
 
