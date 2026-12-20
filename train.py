@@ -70,7 +70,7 @@ def split_train_validation(
     )
 
 
-def make_datasets(x_train, y_train, x_test, y_test):
+def make_datasets(x_train, y_train, x_test):
     """Build augmented train and clean validation datasets from CIFAR-10 train only."""
     x_train_n, x_test_n = normalize(x_train), normalize(x_test)
     x_fit, y_fit, x_val, y_val = split_train_validation(x_train_n, y_train)
@@ -139,7 +139,7 @@ def train() -> None:
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     (x_train, y_train), (x_test, y_test) = load_cifar10()
     train_ds, val_ds, x_train_n, x_test_n = make_datasets(
-        x_train, y_train, x_test, y_test
+        x_train, y_train, x_test
     )
 
     model = build_model()
