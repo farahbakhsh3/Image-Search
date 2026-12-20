@@ -39,20 +39,29 @@ def save_visualization(query_idx: int, top_k: np.ndarray, scores: np.ndarray) ->
     (x_train, _), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
     train_labels = np.load(ARTIFACTS / "train_labels.npy")
     y_test = y_test.reshape(-1)
-    if len(top_k) != len(scores) or len(top_k) > 11:
-        raise ValueError("visualization supports between 1 and 11 scored results")
-    fig, axes = plt.subplots(3, 4, figsize=(12, 8))
-    flat_axes = list(axes.flat)
+    if len(top_k) != len(scores) or len(top_k) < 1:
+        raise ValueError("top_k and scores must have the same non-zero length")
+    displayed_indices = top_k[:11]
+    displayed_scores = scores[:11]
+    columns = 4
+    rows = int(np.ceil((len(displayed_indices) + 1) / columns))
+    fig, axes = plt.subplots(rows, columns, figsize=(12, 3 * rows))
+    flat_axes = np.atleast_1d(axes).ravel().tolist()
     flat_axes[0].imshow(x_test[query_idx])
-    flat_axes[0].set_title(f"QUERY\n{CLASS_NAMES[y_test[query_idx]]}", fontsize=9)
+    flat_axes[0].set_title(f"QUERY\\n{CLASS_NAMES[y_test[query_idx]]}", fontsize=9)
     flat_axes[0].axis("off")
-    for ax, idx, score in zip(flat_axes[1:], top_k, scores):
+    for ax, idx, score in zip(flat_axes[1:], displayed_indices, displayed_scores):
         ax.imshow(x_train[idx])
-        ax.set_title(f"{CLASS_NAMES[train_labels[idx]]}\ncos={score:.3f}", fontsize=9)
+        ax.set_title(f"{CLASS_NAMES[train_labels[idx]]}\\ncos={score:.3f}", fontsize=9)
         ax.axis("off")
-    for ax in flat_axes[len(top_k) + 1 :]:
+    for ax in flat_axes[len(displayed_indices) + 1 :]:
         ax.axis("off")
-    fig.suptitle(f"Top-{len(top_k)} cosine-similarity results", fontsize=12)
+    suffix = (
+        f" (showing first {len(displayed_indices)})"
+        if len(top_k) > len(displayed_indices)
+        else ""
+    )
+    fig.suptitle(f"Top-{len(top_k)} cosine-similarity results{suffix}", fontsize=12)
     fig.tight_layout()
     output = ARTIFACTS / f"search_query_{query_idx}.png"
     fig.savefig(output, dpi=150, bbox_inches="tight")
