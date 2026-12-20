@@ -4,7 +4,7 @@ from eval import average_precision_at_k
 
 
 def test_average_precision_at_k_uses_relevant_ranks():
-    assert average_precision_at_k(np.array([True, False, True, False])) == 0.75
+    assert average_precision_at_k(np.array([True, False, True, False])) == 0.8333333333333333
 
 
 def test_average_precision_at_k_returns_zero_without_hits():
