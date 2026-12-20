@@ -1,0 +1,80 @@
+import numpy as np
+import pytest
+import tensorflow as tf
+
+from train import build_model, normalize, split_train_validation
+
+
+def test_normalize_matches_expected_channelwise_formula_without_mutating_input():
+    images = np.full((2, 32, 32, 3), 127, dtype=np.uint8)
+    original = images.copy()
+    actual = normalize(images)
+    expected = ((127.0 / 255.0) - np.array([0.4914, 0.4822, 0.4465])) / np.array(
+        [0.2470, 0.2435, 0.2616]
+    )
+    assert actual.dtype == np.float32
+    assert actual.shape == images.shape
+    np.testing.assert_allclose(actual[0, 0, 0], expected, rtol=1e-6)
+    np.testing.assert_array_equal(images, original)
+
+
+def test_split_train_validation_is_deterministic_disjoint_and_stratified():
+    images = np.arange(100 * 2).reshape(100, 2)
+    labels = np.repeat(np.arange(5), 20)
+    first = split_train_validation(images, labels, validation_fraction=0.2, seed=13)
+    second = split_train_validation(images, labels, validation_fraction=0.2, seed=13)
+    x_fit, y_fit, x_val, y_val = first
+    np.testing.assert_array_equal(x_fit, second[0])
+    np.testing.assert_array_equal(x_val, second[2])
+    assert len(x_fit) == 80
+    assert len(x_val) == 20
+    assert set(y_fit) == set(y_val) == set(range(5))
+    assert not set(map(tuple, x_fit)).intersection(map(tuple, x_val))
+
+
+@pytest.mark.parametrize("fraction", [0, 1, -0.1, 1.1])
+def test_split_rejects_invalid_validation_fraction(fraction):
+    with pytest.raises(ValueError):
+        split_train_validation(np.zeros((10, 2)), np.zeros(10), fraction)
+
+
+def test_split_rejects_mismatched_sample_counts():
+    with pytest.raises(ValueError):
+        split_train_validation(np.zeros((4, 2)), np.zeros(3))
+
+
+def test_model_has_expected_input_outputs_and_embedding_dimension():
+    model = build_model(embed_dim=64)
+    assert model.input_shape == (None, 32, 32, 3)
+    assert model.output["logits"].shape == (None, 10)
+    assert model.output["embedding"].shape == (None, 64)
+    assert model.get_layer("emb_bn").output.shape == (None, 64)
+    assert model.get_layer("logits").units == 10
+
+
+def test_model_can_train_with_classification_loss_and_dummy_embedding_target():
+    model = build_model(embed_dim=16)
+    model.compile(
+        optimizer="adam",
+        loss={"logits": tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)},
+        metrics={"logits": ["accuracy"]},
+    )
+    images = np.random.default_rng(1).normal(size=(2, 32, 32, 3)).astype(np.float32)
+    labels = np.array([1, 2], dtype=np.int32)
+    result = model.train_on_batch(
+        images, {"logits": labels, "embedding": labels}, return_dict=True
+    )
+    assert "loss" in result
+
+
+def test_model_embedding_is_finite():
+    model = build_model(embed_dim=32)
+    embedder = tf.keras.Model(model.input, model.get_layer("emb_bn").output)
+    embeddings = embedder(np.zeros((3, 32, 32, 3), dtype=np.float32), training=False)
+    assert bool(tf.reduce_all(tf.math.is_finite(embeddings)))
+    assert tuple(embeddings.shape) == (3, 32)
+
+
+def test_model_rejects_invalid_embedding_dimension():
+    with pytest.raises(ValueError):
+        build_model(embed_dim=0)
