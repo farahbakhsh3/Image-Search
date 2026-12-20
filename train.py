@@ -83,7 +83,7 @@ def make_datasets(x_train, y_train, x_test, y_test):
     )
 
     def targets(images, labels):
-        labels = tf.cast(tf.squeeze(labels, axis=-1), tf.int32)
+        labels = tf.cast(tf.reshape(labels, [-1]), tf.int32)
         # The embedding output is intentionally not assigned a training loss.
         return images, {"logits": labels, "embedding": labels}
 
