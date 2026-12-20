@@ -6,7 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from retrieval import average_precision_at_k, evaluate_retrieval, precision_at_k
+from retrieval import evaluate_retrieval
 
 ARTIFACTS = Path("artifacts")
 K, CHUNK = 10, 1000
