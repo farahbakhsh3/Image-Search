@@ -24,7 +24,7 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-pip install pytest pytest-cov
+pip install -r requirements-dev.txt
 ```
 
 Check whether TensorFlow can access a GPU in the current environment:
