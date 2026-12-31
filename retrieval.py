@@ -18,8 +18,8 @@ def _as_2d_float32(values: np.ndarray, name: str) -> np.ndarray:
 def l2_normalize(vectors: np.ndarray, eps: float = 1e-12) -> np.ndarray:
     """L2-normalize rows; zero vectors remain zero."""
     values = _as_2d_float32(vectors, "vectors")
-    if eps <= 0:
-        raise ValueError("eps must be positive")
+    if not np.isfinite(eps) or eps <= 0:
+        raise ValueError("eps must be a finite positive number")
     norms = np.linalg.norm(values, axis=1, keepdims=True)
     return values / np.maximum(norms, eps)
 

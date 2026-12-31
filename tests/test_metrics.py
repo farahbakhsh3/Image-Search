@@ -59,6 +59,12 @@ def test_l2_normalize_rejects_invalid_input():
         l2_normalize(np.array([[1, np.nan]]))
 
 
+@pytest.mark.parametrize("eps", [0.0, -1.0, float("nan"), float("inf"), float("-inf")])
+def test_l2_normalize_rejects_non_finite_or_non_positive_epsilon(eps):
+    with pytest.raises(ValueError, match="finite positive"):
+        l2_normalize(np.array([[1.0, 2.0]]), eps=eps)
+
+
 def test_cosine_top_k_returns_descending_scores_and_indices():
     gallery = np.array([[1, 0], [0, 1], [-1, 0]], dtype=np.float32)
     indices, scores = cosine_top_k(np.array([[1, 0]]), gallery, k=2)
